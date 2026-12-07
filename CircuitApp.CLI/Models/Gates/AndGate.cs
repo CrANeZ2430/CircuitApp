@@ -8,6 +8,10 @@ public class AndGate(
     Pin[] inputs)
     : Gate(name, inputs)
 {
+    public AndGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         List<SignalState> inputStates = [.. Inputs.Select(input => input.SignalState) ];

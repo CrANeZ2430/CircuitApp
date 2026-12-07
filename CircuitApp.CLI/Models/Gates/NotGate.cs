@@ -8,6 +8,10 @@ public class NotGate(
     Pin input)
     : Gate(name, [input])
 {
+    public NotGate() : this(string.Empty, new())
+    {
+    }
+
     public override void Evaluate()
     {
         SignalState inputState = Inputs[0].SignalState;
