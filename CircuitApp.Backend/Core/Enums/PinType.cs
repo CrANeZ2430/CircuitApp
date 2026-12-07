@@ -1,4 +1,4 @@
-namespace CircuitApp.CLI.Models.Core;
+namespace CircuitApp.Backend.Core.Enums;
 
 public enum PinType
 {

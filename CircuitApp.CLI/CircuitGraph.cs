@@ -1,14 +1,12 @@
-using CircuitApp.CLI.Models.Abstract;
-using CircuitApp.CLI.Models.Gates;
+using CircuitApp.Backend.Core.Abstractions;
+using CircuitApp.Backend.Core.IO;
 
-namespace CircuitApp.CLI.Models;
+namespace CircuitApp.CLI;
 
-public class CircuitGraph(
-    Dictionary<int, Gate[]> components,
-    OutputObject output)
+public class CircuitGraph(Dictionary<int, Gate[]> components, OutputComponent output)
 {
     private Dictionary<int, Gate[]> Components { get; set; } = components;
-    public OutputObject Output { get; private set; } = output;
+    public OutputComponent Output { get; private set; } = output;
 
     public void Evaluate()
     {
