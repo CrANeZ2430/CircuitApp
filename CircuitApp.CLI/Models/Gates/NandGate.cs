@@ -8,6 +8,10 @@ public class NandGate(
     Pin[] inputs)
     : Gate(name, inputs)
 {
+    public NandGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         List<SignalState> inputStates = [.. Inputs.Select(input => input.SignalState)];

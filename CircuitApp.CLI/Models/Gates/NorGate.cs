@@ -8,6 +8,10 @@ public class NorGate(
     Pin[] inputs)
     : Gate(name, inputs)
 {
+    public NorGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         List<SignalState> inputStates = [.. Inputs.Select(input => input.SignalState)];

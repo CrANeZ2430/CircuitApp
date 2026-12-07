@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CircuitApp.CLI.Models.Abstract;
 using CircuitApp.CLI.Models.Core;
 
@@ -9,5 +10,10 @@ public class OutputObject(
     : Component(
         name)
 {
+    public OutputObject() : this(string.Empty, new())
+    {
+    }
+
+    [JsonInclude]
     public Pin Output { get; private set; } = output;
 }

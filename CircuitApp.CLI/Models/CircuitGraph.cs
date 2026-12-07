@@ -1,20 +1,33 @@
+using System.Text.Json.Serialization;
 using CircuitApp.CLI.Models.Abstract;
+using CircuitApp.CLI.Models.Core;
 using CircuitApp.CLI.Models.Gates;
+using CircuitApp.CLI.Models.IO;
 
 namespace CircuitApp.CLI.Models;
 
-public class CircuitGraph(
-    Dictionary<int, Gate[]> components,
-    OutputObject output)
+public class CircuitGraph(Dictionary<int, Gate[]> gates, OutputObject output, InputObject[] inputs)
 {
-    private Dictionary<int, Gate[]> Components { get; set; } = components;
+    public CircuitGraph() : this(
+        [], 
+        new(string.Empty, new Pin("O", PinType.Output, SignalState.Undefined)),
+        [])
+    {
+        
+    }
+
+    [JsonInclude] public InputObject[] Inputs { get; private set; } = inputs;
+
+    [JsonInclude]
     public OutputObject Output { get; private set; } = output;
+
+    [JsonInclude] private Dictionary<int, Gate[]> Gates { get; set; } = gates;
 
     public void Evaluate()
     {
-        for (var i = 0; i < Components.Keys.Count; i++)
+        foreach (var layer in Gates.OrderBy(kvp => kvp.Key))
         {
-            foreach (var component in Components[i])
+            foreach (var component in layer.Value)
             {
                 component.Evaluate();
             }

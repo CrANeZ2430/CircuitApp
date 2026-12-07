@@ -8,6 +8,10 @@ public class XorGate(
     Pin[] inputs)
     : Gate(name, inputs)
 {
+    public XorGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         List<SignalState> inputStates = [.. Inputs.Select(input => input.SignalState)];

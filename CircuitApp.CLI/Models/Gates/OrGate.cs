@@ -8,6 +8,10 @@ public class OrGate(
     Pin[] inputs)
     : Gate(name, inputs)
 {
+    public OrGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         List<SignalState> inputStates = [.. Inputs.Select(input => input.SignalState)];
