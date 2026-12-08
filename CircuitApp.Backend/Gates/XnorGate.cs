@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class XnorGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class XnorGate(string name, Pin[] inputs) : Gate(name ?? "Xnor", inputs)
 {
     public override void Evaluate()
     {

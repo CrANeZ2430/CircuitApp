@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class OrGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class OrGate(string name, Pin[] inputs) : Gate(name ?? "Or", inputs)
 {
     public override void Evaluate()
     {

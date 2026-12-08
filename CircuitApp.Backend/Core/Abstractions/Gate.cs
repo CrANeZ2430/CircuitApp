@@ -4,7 +4,7 @@ namespace CircuitApp.Backend.Core.Abstractions;
 
 public abstract class Gate(string? name, Pin[] inputs) : Component(name)
 {
-    protected Pin[] Inputs { get; init; } = inputs;
+    public Pin[] Inputs { get; init; } = inputs;
     public Pin Output { get; init; } = new("Output", PinType.Output, SignalState.None);
     
     public virtual void Evaluate()

@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class NandGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class NandGate(string name, Pin[] inputs) : Gate(name ?? "Nand", inputs)
 {
     public override void Evaluate()
     {
