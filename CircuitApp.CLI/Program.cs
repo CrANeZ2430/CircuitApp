@@ -1,66 +1,93 @@
-﻿using CircuitApp.Backend.Core.Enums;
-using CircuitApp.Backend.Core.IO;
-using CircuitApp.Backend.Gates;
+using System.Text.RegularExpressions;
+using CircuitApp.CLI.Cli;
+using DotMake.CommandLine;
+using Spectre.Console;
 
-#region Setup, Initial Values
-InputComponent inputA = new("A", new("Input", PinType.Input, SignalState.Low));
-Console.WriteLine($"Initially, let A be {inputA.Input.SignalState}.");
-InputComponent inputB = new("B", new("Input", PinType.Input, SignalState.Low));
-Console.WriteLine($"Initially, let B be {inputB.Input.SignalState}.");
+namespace CircuitApp.CLI;
 
-XorGate xorGate = new("Xor", [inputA.Input, inputB.Input]);
-AndGate andGate1 = new("And", [inputA.Input, inputB.Input]);
-
-OutputComponent outputS = new("S", xorGate.Output);
-Console.WriteLine($"Before evaluating, {outputS.Name} is {outputS.Output.SignalState}.");
-
-OutputComponent outputC = new("C", andGate1.Output);
-Console.WriteLine($"Before evaluating, {outputC.Name} is {outputC.Output.SignalState}.");
-#endregion
-
-EvaluateAndPrint();
-
-#region Carry
-Console.WriteLine("\nNow, let's try getting a carry out.");
-
-inputA.Input.SignalState = SignalState.High;
-Console.WriteLine($"Let {inputA.Name} be {inputA.Input.SignalState}.");
-inputB.Input.SignalState = SignalState.High;
-Console.WriteLine($"Let {inputB.Name} be {inputB.Input.SignalState}.");
-
-EvaluateAndPrint();
-#endregion
-
-#region Sum
-Console.WriteLine("\nNow, let's try getting a sum.");
-
-inputA.Input.SignalState = SignalState.Low;
-Console.WriteLine($"Let {inputA.Name} be {inputA.Input.SignalState}.");
-inputB.Input.SignalState = SignalState.High;
-Console.WriteLine($"Let {inputB.Name} be {inputB.Input.SignalState}.");
-
-EvaluateAndPrint();
-#endregion
-
-#region Undefined
-Console.WriteLine("\nNow, let's try setting an unknown input.");
-
-inputA.Input.SignalState = SignalState.Unknown;
-Console.WriteLine($"Let {inputA.Name} be {inputA.Input.SignalState}.");
-inputB.Input.SignalState = SignalState.Low;
-Console.WriteLine($"Let {inputB.Name} be {inputB.Input.SignalState}.");
-
-EvaluateAndPrint();
-
-Console.WriteLine($"Notice: {outputC.Name} is {outputC.Output.SignalState}. " +
-    $"That's because one {inputA.Input.SignalState} input does not matter " +
-    $"when evaluating AND gate with another input being {inputB.Input.SignalState}.");
-#endregion
-
-void EvaluateAndPrint()
+internal static class Program
 {
-    xorGate.Evaluate();
-    Console.WriteLine($"After evaluating, {outputS.Name} is {outputS.Output.SignalState}.");
-    andGate1.Evaluate();
-    Console.WriteLine($"After evaluating, {outputC.Name} is {outputC.Output.SignalState}.");
+    private static void RenderCliLogo()
+    {
+        if (!Console.IsOutputRedirected)
+            AnsiConsole.Clear();
+
+        var logoText = new FigletText("CircuitApp-CLI")
+            .Color(Color.Cyan1);
+
+        AnsiConsole.Write(
+            new Panel(logoText)
+                .Header("[bold yellow] v1.0.0 [/]")
+                .BorderColor(Color.MediumPurple1)
+                .Padding(2, 1, 2, 1)
+        );
+
+        Console.WriteLine("\nType \"--help\" to view available commands, or \"exit\" to quit.\n");
+    }
+
+    private static int Main(string[] args)
+    {
+        bool restored = AppState.Initialize();
+
+        if (args.Length > 0)
+            return DotMake.CommandLine.Cli.Run<RootCliCommand>(args);
+
+        RenderCliLogo();
+
+        if (restored)
+        {
+            Console.WriteLine(
+                $"Restored circuit from '{AppState.ActiveFilePath}' " +
+                $"({AppState.Graph.Inputs.Count} input(s), {AppState.Graph.AllGates.Count()} gate(s), {AppState.Graph.Outputs.Count} output(s)).\n");
+        }
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+
+            if (line is null)
+                break;
+
+            line = line.Trim();
+
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            if (line.Equals("exit", StringComparison.OrdinalIgnoreCase) ||
+                line.Equals("quit", StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            if (line.Equals("help", StringComparison.OrdinalIgnoreCase))
+                line = "--help";
+
+            string[] commandArgs = SplitCommandLineArguments(line);
+
+            try
+            {
+                DotMake.CommandLine.Cli.Run<RootCliCommand>(commandArgs);
+            }
+            catch (Exception err)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Error: {err.Message}");
+                Console.ResetColor();
+            }
+        }
+
+        return 0;
+    }
+
+    private static string[] SplitCommandLineArguments(string commandLine)
+    {
+        var matches = Regex.Matches(commandLine, @"[\""].+?[\""]|[^ ]+");
+        var list = new List<string>();
+
+        foreach (Match match in matches)
+            list.Add(match.Value.Trim('"'));
+
+        return list.ToArray();
+    }
 }

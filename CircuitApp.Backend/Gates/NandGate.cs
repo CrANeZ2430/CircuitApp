@@ -1,4 +1,4 @@
-﻿using CircuitApp.Backend.Core.Abstractions;
+using CircuitApp.Backend.Core.Abstractions;
 using CircuitApp.Backend.Core;
 using CircuitApp.Backend.Core.Enums;
 
@@ -6,6 +6,10 @@ namespace CircuitApp.Backend.Gates;
 
 public class NandGate(string name, Pin[] inputs) : Gate(name, inputs)
 {
+    public NandGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         base.Evaluate();

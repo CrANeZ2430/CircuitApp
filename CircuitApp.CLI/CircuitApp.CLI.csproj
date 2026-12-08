@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -9,6 +9,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\CircuitApp.Backend\CircuitApp.Backend.csproj" />
+      <PackageReference Include="DotMake.CommandLine" Version="3.7.0" />
+      <PackageReference Include="Spectre.Console" Version="0.57.2" />
     </ItemGroup>
 
 </Project>

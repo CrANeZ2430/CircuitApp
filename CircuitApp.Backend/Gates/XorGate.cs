@@ -6,6 +6,10 @@ namespace CircuitApp.Backend.Gates;
 
 public class XorGate(string name, Pin[] inputs) : Gate(name, inputs)
 {
+    public XorGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         base.Evaluate();

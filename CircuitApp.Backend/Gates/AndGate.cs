@@ -6,6 +6,10 @@ namespace CircuitApp.Backend.Gates;
 
 public class AndGate(string name, Pin[] inputs) : Gate(name, inputs)
 {
+    public AndGate() : this(string.Empty, [])
+    {
+    }
+
     public override void Evaluate()
     {
         base.Evaluate();

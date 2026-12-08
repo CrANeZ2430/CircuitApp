@@ -1,11 +1,29 @@
+using System.Text.Json.Serialization;
 using CircuitApp.Backend.Core.Enums;
+using CircuitApp.Backend.Gates;
 
 namespace CircuitApp.Backend.Core.Abstractions;
 
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Type")]
+[JsonDerivedType(typeof(AndGate), "And")]
+[JsonDerivedType(typeof(OrGate), "Or")]
+[JsonDerivedType(typeof(NotGate), "Not")]
+[JsonDerivedType(typeof(XorGate), "Xor")]
+[JsonDerivedType(typeof(NandGate), "Nand")]
+[JsonDerivedType(typeof(NorGate), "Nor")]
+[JsonDerivedType(typeof(XnorGate), "Xnor")]
+[JsonDerivedType(typeof(BufferGate), "Buffer")]
 public abstract class Gate(string? name, Pin[] inputs) : Component(name)
 {
-    protected Pin[] Inputs { get; init; } = inputs;
-    public Pin Output { get; init; } = new("Output", PinType.Output, SignalState.None);
+    protected Gate() : this(string.Empty, [])
+    {
+    }
+
+    [JsonInclude]
+    public Pin[] Inputs { get; private set; } = inputs;
+
+    [JsonInclude]
+    public Pin Output { get; private set; } = new("Output", PinType.Output, SignalState.None);
     
     public virtual void Evaluate()
     {
