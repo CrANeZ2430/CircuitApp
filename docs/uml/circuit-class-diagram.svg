@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1160" viewBox="0 0 1500 1160" role="img" aria-labelledby="title description">
+  <title id="title">CircuitApp UML class diagram</title>
+  <desc id="description">UML class diagram of the CircuitApp circuit model, gate types, pins, and CLI persistence and rendering services.</desc>
+  <defs>
+    <marker id="inheritance" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 1 1 L 10 6 L 1 11 Z" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    </marker>
+    <marker id="association" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#475569" stroke-width="1.5"/>
+    </marker>
+    <marker id="composition" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 6 L 6 2 L 10 6 L 6 10 Z" fill="#475569" stroke="#475569" stroke-width="1"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172033; }
+      .title { font-size: 28px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #526078; }
+      .class-box { fill: #ffffff; stroke: #42526b; stroke-width: 1.5; rx: 7; }
+      .abstract-box { fill: #eef4ff; stroke: #3564a5; stroke-width: 1.8; rx: 7; }
+      .service-box { fill: #f3f0ff; stroke: #7256a8; stroke-width: 1.5; rx: 7; }
+      .enum-box { fill: #fff8e8; stroke: #a77719; stroke-width: 1.5; rx: 7; }
+      .class-name { font-size: 17px; font-weight: 700; text-anchor: middle; }
+      .stereotype { font-size: 12px; font-style: italic; text-anchor: middle; fill: #526078; }
+      .member { font-size: 13px; }
+      .gate-member { font-size: 11px; }
+      .separator { stroke: #aab5c5; stroke-width: 1; }
+      .relation { fill: none; stroke: #475569; stroke-width: 1.6; }
+      .relation-label { font-size: 12px; fill: #3e4c61; }
+      .section-label { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; fill: #65748b; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1500" height="1160" fill="#f8fafc"/>
+  <text class="title" x="48" y="48">CircuitApp — UML Class Diagram</text>
+  <text class="subtitle" x="48" y="73">Circuit model, gate specializations, and CLI evaluation, persistence, and SVG rendering flow</text>
+
+  <text class="section-label" x="48" y="119">CIRCUIT MODEL</text>
+
+  <!-- Relationships are placed behind the class boxes. -->
+  <g class="relation">
+    <!-- Component inheritance -->
+    <path d="M 405 205 L 405 190 L 750 190 L 750 177" marker-end="url(#inheritance)"/>
+    <path d="M 750 220 L 750 190 L 750 177" marker-end="url(#inheritance)"/>
+    <path d="M 1120 220 L 1120 190 L 750 190 L 750 177" marker-end="url(#inheritance)"/>
+
+    <!-- Concrete gate inheritance -->
+    <path d="M 400 380 L 400 405 L 127 405"/>
+    <path d="M 127 405 L 1296 405"/>
+    <path d="M 127 405 L 127 425"/>
+    <path d="M 294 405 L 294 425"/>
+    <path d="M 461 405 L 461 425"/>
+    <path d="M 628 405 L 628 425"/>
+    <path d="M 795 405 L 795 425"/>
+    <path d="M 962 405 L 962 425"/>
+    <path d="M 1129 405 L 1129 425"/>
+    <path d="M 1296 405 L 1296 425"/>
+    <path d="M 405 405 L 405 380" marker-end="url(#inheritance)"/>
+
+    <!-- Pin references -->
+    <path d="M 560 350 L 1400 350 L 1400 680 L 210 680 L 210 700" marker-end="url(#association)"/>
+
+    <!-- Enum associations -->
+    <path d="M 340 800 L 400 822" marker-end="url(#association)"/>
+    <path d="M 340 820 L 400 980" marker-end="url(#association)"/>
+
+    <!-- Runtime and CLI relationships -->
+    <path d="M 590 820 L 650 820" marker-end="url(#association)"/>
+    <path d="M 840 820 L 910 820" marker-end="url(#association)"/>
+    <path d="M 1040 875 L 1040 930" marker-end="url(#association)"/>
+    <path d="M 650 875 L 650 930" marker-end="url(#association)"/>
+    <path d="M 745 1020 L 745 1060" marker-end="url(#association)"/>
+    <path d="M 840 1100 L 910 1100" marker-end="url(#association)"/>
+  </g>
+
+  <!-- Core classes -->
+  <g>
+    <rect class="abstract-box" x="600" y="105" width="300" height="72"/>
+    <text class="stereotype" x="750" y="127">&lt;&lt;abstract&gt;&gt;</text>
+    <text class="class-name" x="750" y="151">Component</text>
+    <line class="separator" x1="600" y1="160" x2="900" y2="160"/>
+    <text class="member" x="615" y="174">+ Id: Guid · Name: string</text>
+
+    <rect class="abstract-box" x="250" y="205" width="310" height="175"/>
+    <text class="stereotype" x="405" y="228">&lt;&lt;abstract&gt;&gt;</text>
+    <text class="class-name" x="405" y="251">Gate</text>
+    <line class="separator" x1="250" y1="262" x2="560" y2="262"/>
+    <text class="member" x="265" y="284">+ Inputs: Pin[]</text>
+    <text class="member" x="265" y="305">+ Output: Pin</text>
+    <line class="separator" x1="250" y1="318" x2="560" y2="318"/>
+    <text class="member" x="265" y="343">+ Evaluate(): void</text>
+
+    <rect class="class-box" x="630" y="220" width="240" height="95"/>
+    <text class="class-name" x="750" y="250">InputComponent</text>
+    <line class="separator" x1="630" y1="263" x2="870" y2="263"/>
+    <text class="member" x="646" y="287">+ Input: Pin</text>
+
+    <rect class="class-box" x="1000" y="220" width="240" height="95"/>
+    <text class="class-name" x="1120" y="250">OutputComponent</text>
+    <line class="separator" x1="1000" y1="263" x2="1240" y2="263"/>
+    <text class="member" x="1016" y="285">+ Output: Pin</text>
+    <text class="member" x="1016" y="303">+ Connect(sourcePin)</text>
+
+    <!-- Gate specializations -->
+    <rect class="class-box" x="45" y="425" width="165" height="95"/>
+    <text class="class-name" x="127" y="449">AndGate</text>
+    <line class="separator" x1="45" y1="462" x2="210" y2="462"/>
+    <text class="gate-member" x="54" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="212" y="425" width="165" height="95"/>
+    <text class="class-name" x="294" y="449">OrGate</text>
+    <line class="separator" x1="212" y1="462" x2="377" y2="462"/>
+    <text class="gate-member" x="221" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="379" y="425" width="165" height="95"/>
+    <text class="class-name" x="461" y="449">NotGate</text>
+    <line class="separator" x1="379" y1="462" x2="544" y2="462"/>
+    <text class="gate-member" x="388" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="546" y="425" width="165" height="95"/>
+    <text class="class-name" x="628" y="449">XorGate</text>
+    <line class="separator" x1="546" y1="462" x2="711" y2="462"/>
+    <text class="gate-member" x="555" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="713" y="425" width="165" height="95"/>
+    <text class="class-name" x="795" y="449">NandGate</text>
+    <line class="separator" x1="713" y1="462" x2="878" y2="462"/>
+    <text class="gate-member" x="722" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="880" y="425" width="165" height="95"/>
+    <text class="class-name" x="962" y="449">NorGate</text>
+    <line class="separator" x1="880" y1="462" x2="1045" y2="462"/>
+    <text class="gate-member" x="889" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="1047" y="425" width="165" height="95"/>
+    <text class="class-name" x="1129" y="449">XnorGate</text>
+    <line class="separator" x1="1047" y1="462" x2="1212" y2="462"/>
+    <text class="gate-member" x="1056" y="495">+ Evaluate(): void {override}</text>
+
+    <rect class="class-box" x="1214" y="425" width="165" height="95"/>
+    <text class="class-name" x="1296" y="449">BufferGate</text>
+    <line class="separator" x1="1214" y1="462" x2="1379" y2="462"/>
+    <text class="gate-member" x="1223" y="495">+ Evaluate(): void {override}</text>
+
+    <!-- Pin and signal types -->
+    <rect class="class-box" x="80" y="700" width="260" height="150"/>
+    <text class="class-name" x="210" y="729">Pin</text>
+    <line class="separator" x1="80" y1="741" x2="340" y2="741"/>
+    <text class="member" x="96" y="764">+ Id: Guid</text>
+    <text class="member" x="96" y="785">+ Name: string</text>
+    <text class="member" x="96" y="806">+ PinType: PinType</text>
+    <text class="member" x="96" y="827">+ SignalState: SignalState</text>
+
+    <rect class="enum-box" x="400" y="775" width="190" height="95"/>
+    <text class="stereotype" x="495" y="797">&lt;&lt;enumeration&gt;&gt;</text>
+    <text class="class-name" x="495" y="820">PinType</text>
+    <text class="member" x="418" y="844">Input · Output</text>
+
+    <rect class="enum-box" x="400" y="925" width="190" height="110"/>
+    <text class="stereotype" x="495" y="947">&lt;&lt;enumeration&gt;&gt;</text>
+    <text class="class-name" x="495" y="970">SignalState</text>
+    <text class="member" x="418" y="994">Low · High</text>
+    <text class="member" x="418" y="1015">Unknown · None</text>
+  </g>
+
+  <text class="section-label" x="650" y="735">GRAPH AND CLI SERVICES</text>
+
+  <g>
+    <rect class="service-box" x="650" y="775" width="190" height="100"/>
+    <text class="class-name" x="745" y="806">CircuitGraph</text>
+    <line class="separator" x1="650" y1="818" x2="840" y2="818"/>
+    <text class="member" x="665" y="841">Inputs · Gates · Outputs</text>
+    <text class="member" x="665" y="861">+ Evaluate()</text>
+
+    <rect class="service-box" x="910" y="775" width="190" height="100"/>
+    <text class="class-name" x="1005" y="806">AppState</text>
+    <line class="separator" x1="910" y1="818" x2="1100" y2="818"/>
+    <text class="member" x="925" y="841">+ Graph: CircuitGraph</text>
+    <text class="member" x="925" y="861">+ Initialize() · Save()</text>
+
+    <rect class="service-box" x="910" y="930" width="260" height="100"/>
+    <text class="class-name" x="1040" y="961">JsonParserService</text>
+    <line class="separator" x1="910" y1="973" x2="1170" y2="973"/>
+    <text class="member" x="925" y="996">+ SerializeGraph(graph, target)</text>
+    <text class="member" x="925" y="1017">+ DeserializeGraph(target)</text>
+
+    <rect class="service-box" x="650" y="930" width="190" height="90"/>
+    <text class="class-name" x="745" y="961">RenderCommand</text>
+    <line class="separator" x1="650" y1="973" x2="840" y2="973"/>
+    <text class="member" x="665" y="997">+ Run() · builds Circuit</text>
+
+    <rect class="class-box" x="650" y="1060" width="190" height="80"/>
+    <text class="class-name" x="745" y="1090">Circuit</text>
+    <line class="separator" x1="650" y1="1102" x2="840" y2="1102"/>
+    <text class="member" x="665" y="1125">Gates · Inputs · Outputs</text>
+
+    <rect class="service-box" x="910" y="1060" width="260" height="70"/>
+    <text class="class-name" x="1040" y="1088">CircuitRenderer</text>
+    <text class="member" x="925" y="1112">+ Render(Circuit): SVG</text>
+  </g>
+
+  <!-- Diagram relationships and their labels -->
+  <text class="relation-label" x="780" y="185">inherits</text>
+  <text class="relation-label" x="140" y="398">inherits</text>
+  <text class="relation-label" x="1080" y="670">references pins</text>
+  <text class="relation-label" x="420" y="808">uses</text>
+  <text class="relation-label" x="850" y="811">current graph</text>
+  <text class="relation-label" x="1060" y="916">persists JSON</text>
+  <text class="relation-label" x="665" y="916">adapts graph</text>
+  <text class="relation-label" x="850" y="1090">renders SVG</text>
+</svg>

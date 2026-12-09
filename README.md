@@ -122,6 +122,10 @@ examples decoder
 
 The rendering examples write SVG files in the current working directory.
 
+## UML
+
+See the the [SVG UML diagram](docs/uml/circuit-class-diagram.svg).
+
 ## Project structure
 
 ```text
