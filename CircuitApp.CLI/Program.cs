@@ -1,22 +1,93 @@
-﻿using CircuitApp.CLI.Models;
-using CircuitApp.CLI.Models.Abstract;
-using CircuitApp.CLI.Models.Core;
-using CircuitApp.CLI.Models.Gates;
-using CircuitApp.CLI.Models.IO;
-using CircuitApp.CLI.Services;
+using System.Text.RegularExpressions;
+using CircuitApp.CLI.Cli;
+using DotMake.CommandLine;
+using Spectre.Console;
 
-var input1 = new InputObject("In1", new Pin("A", PinType.Input, SignalState.High));
-var input2 = new InputObject("In2", new Pin("A", PinType.Input, SignalState.High));
+namespace CircuitApp.CLI;
 
-var xor1 = new XorGate("Xor1", [input1.Input, input2.Input]);
-var and = new AndGate("And", [input1.Input, input2.Input]);
-var xor2 = new XorGate("Xor2", [and.Output, xor1.Output]);
+internal static class Program
+{
+    private static void RenderCliLogo()
+    {
+        if (!Console.IsOutputRedirected)
+            AnsiConsole.Clear();
 
-var output = new OutputObject("Out", xor2.Output);
+        var logoText = new FigletText("CircuitApp-CLI")
+            .Color(Color.Cyan1);
 
-var dic = new Dictionary<int, Gate[]> { { 0, [and, xor1] }, { 1, [xor2]} };
-var graph = new CircuitGraph(dic, output, [input1, input2]);
-JsonParserService.SerializeGraph(graph, "Project 1");
-//var graph = JsonParserService.DeserializeGraph("Project 1");
-graph.Evaluate();
-Console.Write(graph.Output.Output.SignalState);
+        AnsiConsole.Write(
+            new Panel(logoText)
+                .Header("[bold yellow] v1.0.0 [/]")
+                .BorderColor(Color.MediumPurple1)
+                .Padding(2, 1, 2, 1)
+        );
+
+        Console.WriteLine("\nType \"--help\" to view available commands, or \"exit\" to quit.\n");
+    }
+
+    private static int Main(string[] args)
+    {
+        bool restored = AppState.Initialize();
+
+        if (args.Length > 0)
+            return DotMake.CommandLine.Cli.Run<RootCliCommand>(args);
+
+        RenderCliLogo();
+
+        if (restored)
+        {
+            Console.WriteLine(
+                $"Restored circuit from '{AppState.ActiveFilePath}' " +
+                $"({AppState.Graph.Inputs.Count} input(s), {AppState.Graph.AllGates.Count()} gate(s), {AppState.Graph.Outputs.Count} output(s)).\n");
+        }
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+
+            if (line is null)
+                break;
+
+            line = line.Trim();
+
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            if (line.Equals("exit", StringComparison.OrdinalIgnoreCase) ||
+                line.Equals("quit", StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            if (line.Equals("help", StringComparison.OrdinalIgnoreCase))
+                line = "--help";
+
+            string[] commandArgs = SplitCommandLineArguments(line);
+
+            try
+            {
+                DotMake.CommandLine.Cli.Run<RootCliCommand>(commandArgs);
+            }
+            catch (Exception err)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Error: {err.Message}");
+                Console.ResetColor();
+            }
+        }
+
+        return 0;
+    }
+
+    private static string[] SplitCommandLineArguments(string commandLine)
+    {
+        var matches = Regex.Matches(commandLine, @"[\""].+?[\""]|[^ ]+");
+        var list = new List<string>();
+
+        foreach (Match match in matches)
+            list.Add(match.Value.Trim('"'));
+
+        return list.ToArray();
+    }
+}

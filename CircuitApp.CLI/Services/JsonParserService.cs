@@ -1,13 +1,16 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
-using CircuitApp.CLI.Models;
 
 namespace CircuitApp.CLI.Services;
 
 public static class JsonParserService
 {
-    private const string ProjectsRootDir = @"C:\temp";
     private const string GraphFileName = "graph.json";
+
+    private static string ProjectsRootDir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        ".circuitapp",
+        "projects");
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
@@ -15,24 +18,37 @@ public static class JsonParserService
         WriteIndented = true
     };
 
-    public static void SerializeGraph(CircuitGraph circuitGraph, string projName)
+    public static string ResolveFilePath(string projectOrPath)
     {
-        ArgumentNullException.ThrowIfNull(circuitGraph);
-        ArgumentException.ThrowIfNullOrWhiteSpace(projName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(projectOrPath);
 
-        var projFilePath = Path.Combine(ProjectsRootDir, projName);
-        Directory.CreateDirectory(projFilePath);
-        var filePath = Path.Combine(projFilePath, GraphFileName);
-        var contents = JsonSerializer.Serialize(circuitGraph, SerializerOptions);
-        File.WriteAllText(filePath, contents);
+        if (projectOrPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ||
+            projectOrPath.Contains(Path.DirectorySeparatorChar) ||
+            projectOrPath.Contains(Path.AltDirectorySeparatorChar))
+        {
+            return Path.GetFullPath(projectOrPath);
+        }
+
+        return Path.Combine(ProjectsRootDir, projectOrPath, GraphFileName);
     }
 
-    public static CircuitGraph? DeserializeGraph(string projName)
+    public static string SerializeGraph(CircuitGraph circuitGraph, string projectOrPath)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(projName);
-        
-        var projFilePath = Path.Combine(ProjectsRootDir, projName);
-        var filePath = Path.Combine(projFilePath, GraphFileName);
+        ArgumentNullException.ThrowIfNull(circuitGraph);
+
+        var filePath = ResolveFilePath(projectOrPath);
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        var contents = JsonSerializer.Serialize(circuitGraph, SerializerOptions);
+        File.WriteAllText(filePath, contents);
+        return filePath;
+    }
+
+    public static CircuitGraph? DeserializeGraph(string projectOrPath)
+    {
+        var filePath = ResolveFilePath(projectOrPath);
         var contents = File.ReadAllText(filePath);
         return JsonSerializer.Deserialize<CircuitGraph>(contents, SerializerOptions);
     }
