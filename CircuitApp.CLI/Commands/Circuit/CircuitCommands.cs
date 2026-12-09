@@ -1,3 +1,6 @@
+using CircuitApp.Backend.Core;
+using CircuitApp.Backend.Core.Abstractions;
+using CircuitApp.CLI.Examples;
 using CircuitApp.CLI.Services;
 using DotMake.CommandLine;
 using Spectre.Console;
@@ -129,5 +132,137 @@ public class ClearCommand
         AppState.Graph = new CircuitGraph();
         AppState.Save();
         Console.WriteLine("Cleared the circuit.");
+    }
+}
+
+[CliCommand(Name = "render", Description = "Render the current circuit to an SVG file")]
+public class RenderCommand
+{
+    [CliArgument(Description = "Output SVG file path", Required = false)]
+    public string OutputPath { get; set; } = "circuit.svg";
+
+    public void Run()
+    {
+        var graph = AppState.Graph;
+        var allGates = graph.AllGates.ToList();
+
+        if (graph.Inputs.Count == 0 && allGates.Count == 0 && graph.Outputs.Count == 0)
+            throw new InvalidOperationException("Cannot render an empty circuit.");
+
+        var knownPins = new HashSet<Pin>(ReferenceEqualityComparer.Instance);
+        foreach (var input in graph.Inputs)
+            knownPins.Add(input.Input);
+        foreach (var gate in allGates)
+            knownPins.Add(gate.Output);
+
+        foreach (var gate in allGates)
+        {
+            for (int i = 0; i < gate.Inputs.Length; i++)
+            {
+                if (!knownPins.Contains(gate.Inputs[i]))
+                    throw new InvalidOperationException(
+                        $"Gate '{gate.Name}' input pin {i} is disconnected. Connect all pins before rendering.");
+            }
+        }
+
+        foreach (var output in graph.Outputs)
+        {
+            if (!knownPins.Contains(output.Output))
+                throw new InvalidOperationException(
+                    $"Output '{output.Name}' is disconnected. Connect all outputs before rendering.");
+        }
+
+        var outputOwner = new Dictionary<Pin, Gate>(ReferenceEqualityComparer.Instance);
+        foreach (var gate in allGates)
+            outputOwner[gate.Output] = gate;
+
+        var layerMap = new Dictionary<Gate, int>(ReferenceEqualityComparer.Instance);
+        int GetLayer(Gate g)
+        {
+            if (layerMap.TryGetValue(g, out int cached))
+                return cached;
+
+            int layer = 0;
+            foreach (var pin in g.Inputs)
+            {
+                if (outputOwner.TryGetValue(pin, out var upstream) && !ReferenceEquals(upstream, g))
+                    layer = Math.Max(layer, GetLayer(upstream) + 1);
+            }
+            layerMap[g] = layer;
+            return layer;
+        }
+
+        foreach (var gate in allGates)
+            GetLayer(gate);
+
+        int layerCount = allGates.Count == 0 ? 0 : layerMap.Values.Max() + 1;
+        var layers = Enumerable.Range(0, layerCount)
+            .Select(l => allGates.Where(g => layerMap[g] == l).ToList())
+            .ToList();
+
+        int maxRows = layers.Count == 0 ? 0 : layers.Max(l => l.Count);
+        var grid = new Gate?[layerCount, maxRows];
+        for (int l = 0; l < layerCount; l++)
+        {
+            for (int r = 0; r < layers[l].Count; r++)
+                grid[l, r] = layers[l][r];
+        }
+
+        var circuit = new Backend.Core.Circuit(grid, graph.Inputs.ToArray(), graph.Outputs.ToArray());
+        circuit.Evaluate();
+
+        var fullPath = Path.GetFullPath(OutputPath);
+        File.WriteAllText(fullPath, CircuitRenderer.Render(circuit));
+        Console.WriteLine($"Rendered circuit SVG to '{fullPath}'.");
+    }
+}
+
+[CliCommand(Name = "examples", Description = "Run built-in circuit rendering and evaluation examples")]
+public class ExamplesCommand
+{
+    [CliArgument(Description = "Example name: all, all-gates, signal-states, half-adder, full-adder, multiplexer, decoder", Required = false)]
+    public string Name { get; set; } = "all";
+
+    public void Run()
+    {
+        var key = Name.Trim().ToLowerInvariant();
+        switch (key)
+        {
+            case "all":
+                AllGatesRenderExample.Run();
+                SignalStatesRenderExample.Run();
+                HalfAdderEvaluationExample.Run();
+                FullAdderRenderExample.Run();
+                MultiplexerRenderExample.Run();
+                DecoderRenderExample.Run();
+                Console.WriteLine("Ran all examples.");
+                break;
+            case "all-gates":
+                AllGatesRenderExample.Run();
+                Console.WriteLine("Ran AllGatesRenderExample.");
+                break;
+            case "signal-states":
+                SignalStatesRenderExample.Run();
+                Console.WriteLine("Ran SignalStatesRenderExample.");
+                break;
+            case "half-adder":
+                HalfAdderEvaluationExample.Run();
+                break;
+            case "full-adder":
+                FullAdderRenderExample.Run();
+                Console.WriteLine("Ran FullAdderRenderExample.");
+                break;
+            case "multiplexer":
+                MultiplexerRenderExample.Run();
+                Console.WriteLine("Ran MultiplexerRenderExample.");
+                break;
+            case "decoder":
+                DecoderRenderExample.Run();
+                Console.WriteLine("Ran DecoderRenderExample.");
+                break;
+            default:
+                throw new ArgumentException(
+                    $"Unknown example '{Name}'. Available: all, all-gates, signal-states, half-adder, full-adder, multiplexer, decoder.");
+        }
     }
 }

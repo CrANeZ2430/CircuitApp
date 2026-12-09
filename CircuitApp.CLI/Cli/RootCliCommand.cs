@@ -22,7 +22,9 @@ namespace CircuitApp.CLI.Cli;
         typeof(EvaluateCommand),
         typeof(SaveCommand),
         typeof(LoadCommand),
-        typeof(ClearCommand)
+        typeof(ClearCommand),
+        typeof(RenderCommand),
+        typeof(ExamplesCommand)
     }
 )]
 public class RootCliCommand
