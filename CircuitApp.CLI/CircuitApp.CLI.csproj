@@ -5,6 +5,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <ApplicationIcon>..\circuit_app_icon.ico</ApplicationIcon>
     </PropertyGroup>
 
     <ItemGroup>
