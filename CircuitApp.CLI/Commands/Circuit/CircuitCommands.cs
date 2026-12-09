@@ -211,7 +211,12 @@ public class RenderCommand
         var circuit = new Backend.Core.Circuit(grid, graph.Inputs.ToArray(), graph.Outputs.ToArray());
         circuit.Evaluate();
 
-        var fullPath = Path.GetFullPath(OutputPath);
+        var fullPath = Path.IsPathRooted(OutputPath)
+            ? OutputPath
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, OutputPath));
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
         File.WriteAllText(fullPath, CircuitRenderer.Render(circuit));
         Console.WriteLine($"Rendered circuit SVG to '{fullPath}'.");
     }
