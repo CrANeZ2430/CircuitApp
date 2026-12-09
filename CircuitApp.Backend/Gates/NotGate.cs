@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class NotGate(string name, Pin input) : Gate(name, [input])
+public class NotGate(string name, Pin input) : Gate(name ?? "Not", [input])
 {
     public NotGate() : this(string.Empty, new())
     {

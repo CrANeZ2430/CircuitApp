@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class NorGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class NorGate(string name, Pin[] inputs) : Gate(name ?? "Nor", inputs)
 {
     public NorGate() : this(string.Empty, [])
     {

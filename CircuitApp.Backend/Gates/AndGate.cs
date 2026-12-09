@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class AndGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class AndGate(string name, Pin[] inputs) : Gate(name ?? "And", inputs)
 {
     public AndGate() : this(string.Empty, [])
     {

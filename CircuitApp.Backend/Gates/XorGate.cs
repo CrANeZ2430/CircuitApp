@@ -4,7 +4,7 @@ using CircuitApp.Backend.Core.Enums;
 
 namespace CircuitApp.Backend.Gates;
 
-public class XorGate(string name, Pin[] inputs) : Gate(name, inputs)
+public class XorGate(string name, Pin[] inputs) : Gate(name ?? "Xor", inputs)
 {
     public XorGate() : this(string.Empty, [])
     {
